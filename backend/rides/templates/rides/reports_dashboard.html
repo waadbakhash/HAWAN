@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم التقارير - MyRide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .report-button {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        
+        .report-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+        
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .reports-table th,
+        .reports-table td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .reports-table th {
+            background: #34495e;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .reports-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .download-link {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .download-link:hover {
+            text-decoration: underline;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .reports-table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 لوحة تحكم التقارير</h1>
+            <p>مرحباً بك في نظام إدارة التقارير - MyRide</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_reports }}</div>
+                <div class="stat-label">إجمالي التقارير</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ completed_reports }}</div>
+                <div class="stat-label">التقارير المكتملة</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ failed_reports }}</div>
+                <div class="stat-label">التقارير الفاشلة</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="section">
+                <h2>🚀 إنشاء تقارير جديدة</h2>
+                <p style="color: #7f8c8d; margin-bottom: 20px;">
+                    اختر نوع التقرير الذي تريد إنشاءه من الأزرار أدناه
+                </p>
+                
+                <button class="report-button" onclick="generateReport('driver_rides')">
+                    📋 تقرير رحلات السائقين
+                </button>
+                
+                <button class="report-button" onclick="generateReport('revenue')">
+                    💰 تقرير الإيرادات
+                </button>
+                
+                <button class="report-button" onclick="generateReport('performance')">
+                    📈 تقرير الأداء
+                </button>
+                
+                <button class="report-button" onclick="generateReport('comprehensive')">
+                    🌟 تقرير شامل
+                </button>
+                
+                <div id="loadingMessage" class="loading">
+                    <span>⏳ جاري إنشاء التقرير...</span>
+                </div>
+                
+                <div id="successMessage" class="success-message">
+                    ✅ تم إنشاء التقرير بنجاح!
+                </div>
+                
+                <div id="errorMessage" class="error-message">
+                    ❌ حدث خطأ أثناء إنشاء التقرير
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>📋 التقارير الحديثة</h2>
+                <table class="reports-table">
+                    <thead>
+                        <tr>
+                            <th>نوع التقرير</th>
+                            <th>طلب بواسطة</th>
+                            <th>تاريخ الطلب</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in recent_reports %}
+                        <tr>
+                            <td>{{ report.get_report_type_display }}</td>
+                            <td>{{ report.requested_by.username }}</td>
+                            <td>{{ report.requested_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <span class="status-badge status-{{ report.status }}">
+                                    {{ report.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if report.status == 'completed' and report.file_path %}
+                                    <a href="{% url 'download_report' report.id %}" class="download-link">
+                                        📥 تحميل
+                                    </a>
+                                {% elif report.status == 'failed' %}
+                                    <span style="color: #e74c3c;">فشل</span>
+                                {% else %}
+                                    <span style="color: #f39c12;">قيد المعالجة</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #7f8c8d;">
+                                لا توجد تقارير بعد
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function generateReport(reportType) {
+            const loadingMsg = document.getElementById('loadingMessage');
+            const successMsg = document.getElementById('successMessage');
+            const errorMsg = document.getElementById('errorMessage');
+            
+            // إظهار رسالة التحميل
+            loadingMsg.style.display = 'block';
+            successMsg.style.display = 'none';
+            errorMsg.style.display = 'none';
+            
+            // إرسال طلب إنشاء التقرير
+            fetch('/rides/generate-report/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    report_type: reportType
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadingMsg.style.display = 'none';
+                
+                if (data.status === 'success') {
+                    successMsg.style.display = 'block';
+                    // إعادة تحميل الصفحة بعد ثانيتين لعرض التقرير الجديد
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    errorMsg.textContent = data.message;
+                    errorMsg.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                loadingMsg.style.display = 'none';
+                errorMsg.textContent = 'حدث خطأ في الاتصال';
+                errorMsg.style.display = 'block';
+            });
+        }
+    </script>
+</body>
+</html>
+
